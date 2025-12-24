@@ -1,0 +1,591 @@
+<!DOCTYPE html>
+<html lang="mn">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Бараа материалын тайлан</title>
+    <style>
+        :root {
+            --primary: #4361ee;
+            --secondary: #7209b7;
+            --purchase-bg: #f8faff;
+            --sales-bg: #fffcfc;
+            --rem-bg: #fcfdf9;
+            --border-color: #cbd5e1;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Roboto, sans-serif; }
+        
+        body { 
+            background: #f1f5f9; 
+            padding: 10px;
+            color: #1e293b;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 100%;
+            margin: 0 auto;
+            background: white;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.08);
+        }
+
+        /* Нэвтрэх хэсэг */
+        .login-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 9999;
+        }
+
+        .login-box {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+            text-align: center;
+            max-width: 400px;
+            width: 90%;
+        }
+
+        .login-box h2 {
+            color: var(--secondary);
+            margin-bottom: 30px;
+            font-size: 28px;
+        }
+
+        .login-box input {
+            width: 100%;
+            padding: 15px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            font-size: 16px;
+            margin-bottom: 20px;
+            transition: 0.3s;
+        }
+
+        .login-box button {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+        }
+
+        .error-msg {
+            color: #ef4444;
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .setup-note {
+            color: #64748b;
+            font-size: 13px;
+            margin-top: 15px;
+            padding: 10px;
+            background: #f1f5f9;
+            border-radius: 8px;
+        }
+
+        .autosave-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            padding: 10px 20px;
+            background: #10b981;
+            color: white;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+            animation: fadeIn 0.3s;
+            z-index: 1000;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 10px;
+            font-size: 24px;
+            color: var(--secondary);
+            text-transform: uppercase;
+        }
+
+        .center-btn-container {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            padding: 15px;
+            background: rgba(255,255,255,0.5);
+            flex-wrap: wrap;
+        }
+
+        .btn {
+            padding: 12px 20px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: 0.3s;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .btn-add-p { background: #059669; color: white; }
+        .btn-add-s { background: #db2777; color: white; }
+        .btn-save-data { background: #4361ee; color: white; }
+        .btn-pdf { background: #1e293b; color: white; }
+        .btn-logout { background: #ef4444; color: white; }
+
+        .section-wrapper {
+            border: 3px solid var(--border-color);
+            border-radius: 15px;
+            margin-bottom: 40px;
+            overflow: hidden;
+            background: white;
+        }
+
+        .section-purchase { border-color: var(--primary); background: var(--purchase-bg); }
+        .section-sales { border-color: #db2777; background: var(--sales-bg); }
+        .section-rem { border-color: #059669; background: var(--rem-bg); }
+
+        .section-title {
+            padding: 15px;
+            font-size: 18px;
+            font-weight: 800;
+            text-align: center;
+            color: white;
+        }
+        .purchase-title { background: var(--primary); }
+        .sales-title { background: #db2777; }
+        .rem-title { background: #059669; }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            padding: 12px 8px;
+            border: 1px solid #e2e8f0;
+            text-align: center;
+            font-size: 14px;
+        }
+
+        th { background: #f8fafc; font-weight: 700; color: #475569; }
+
+        input, select {
+            width: 95%;
+            padding: 8px;
+            border: 1px solid #cbd5e1;
+            border-radius: 6px;
+            text-align: center;
+        }
+
+        .img-display {
+            width: 120px;
+            height: 150px;
+            border: 2px solid #e2e8f0;
+            border-radius: 10px;
+            margin: 0 auto 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #fff;
+            overflow: hidden;
+        }
+        .img-display img { width: 100%; height: 100%; object-fit: cover; }
+
+        .total-row-highlight { background: #e0f2fe !important; font-weight: 900; color: #0369a1; }
+        .sales-total-row { background: #fdf2f8 !important; font-weight: 900; color: #9d174d; }
+
+        .delete-btn {
+            background: #fee2e2;
+            color: #ef4444;
+            border: 1px solid #fecaca;
+            padding: 6px 10px;
+            border-radius: 6px;
+            cursor: pointer;
+        }
+
+        @media print {
+            .center-btn-container, .delete-btn, .file-upload, .autosave-indicator { display: none !important; }
+            body { background: white; padding: 0; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="login-overlay" id="loginOverlay">
+    <div class="login-box">
+        <h2>🔒 Нэвтрэх</h2>
+        <input type="password" id="passwordInput" placeholder="Нууц кодоо оруулна уу" onkeypress="if(event.key==='Enter') login()">
+        <button onclick="login()">Нэвтрэх</button>
+        <div class="error-msg" id="errorMsg"></div>
+        <div class="setup-note" id="setupNote">Анхны удаа: Нууц кодоо үүсгэнэ үү</div>
+    </div>
+</div>
+
+<div class="autosave-indicator" id="autosaveMsg">✓ Хадгалагдлаа (10с)</div>
+
+<div class="container" id="mainContent" style="display:none">
+    <h1>Г.Оюунцэцэг ээждээ зориулж хийв</h1>
+    <h1 style="font-size: 18px; margin-bottom: 25px;">Амжилт ээжээ</h1>
+    
+    <div class="section-wrapper section-purchase">
+        <div class="section-title purchase-title">ХУДАЛДАН АВСАН БАРААНЫ БҮРТГЭЛ</div>
+        <table id="pTable">
+            <thead>
+                <tr>
+                    <th style="width:50px">Д/д</th>
+                    <th style="width:160px">Огноо / Код</th>
+                    <th style="width:150px">Зураг</th>
+                    <th style="width:80px">Хэмжээ</th>
+                    <th>Нэгж үнэ</th>
+                    <th>Тоо</th>
+                    <th>Нийт дүн</th>
+                    <th style="width:50px">✕</th>
+                </tr>
+            </thead>
+            <tbody id="pBody"></tbody>
+        </table>
+        <div class="center-btn-container">
+            <button class="btn btn-add-p" onclick="addPGroup()">📦 БҮРТГЭЛ НЭМЭХ</button>
+        </div>
+    </div>
+
+    <div class="section-wrapper section-sales">
+        <div class="section-title sales-title">ЗАРСАН БАРААНЫ БҮРТГЭЛ</div>
+        <table id="sTable">
+            <thead>
+                <tr>
+                    <th style="width:50px">Д/д</th>
+                    <th>Огноо</th>
+                    <th>Код / Хэмжээ</th>
+                    <th>Зарах үнэ</th>
+                    <th>Ашиг</th>
+                    <th>Тэмдэглэл</th>
+                    <th style="width:50px">✕</th>
+                </tr>
+            </thead>
+            <tbody id="sBody"></tbody>
+            <tfoot>
+                <tr class="sales-total-row">
+                    <td colspan="3" style="text-align:right">НИЙТ ДҮН:</td>
+                    <td id="totalSalesAmount">0 ₮</td>
+                    <td id="totalProfitAmount">0 ₮</td>
+                    <td colspan="2"></td>
+                </tr>
+            </tfoot>
+        </table>
+        <div class="center-btn-container">
+            <button class="btn btn-add-s" onclick="addSRow()">💸 ЗАРСАН МӨР НЭМЭХ</button>
+            <button class="btn btn-save-data" onclick="saveToLocal()">💾 ГАРААР ХАДГАЛАХ</button>
+            <button class="btn btn-pdf" onclick="window.print()">📄 ХЭВЛЭХ</button>
+            <button class="btn btn-logout" onclick="logout()">🚪 ГАРАХ</button>
+        </div>
+    </div>
+
+    <div class="section-wrapper section-rem">
+        <div class="section-title rem-title">ҮЛДСЭН БАРААНЫ БҮРТГЭЛ</div>
+        <table id="rTable">
+            <thead>
+                <tr>
+                    <th style="width:50px">Д/д</th>
+                    <th>Барааны код</th>
+                    <th>Хэмжээ</th>
+                    <th>Авсан /ш/</th>
+                    <th>Зарсан /ш/</th>
+                    <th>Үлдэгдэл /ш/</th>
+                </tr>
+            </thead>
+            <tbody id="rBody"></tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+const STORAGE_KEY = 'inventoryData_v2';
+const PASSWORD_KEY = 'inventoryPassword';
+let isAuthenticated = false;
+let autoSaveInterval;
+let pCounter = 0;
+
+function hashPassword(password) {
+    let hash = 0;
+    for (let i = 0; i < password.length; i++) {
+        hash = ((hash << 5) - hash) + password.charCodeAt(i);
+        hash |= 0;
+    }
+    return hash.toString(36);
+}
+
+function login() {
+    const input = document.getElementById('passwordInput');
+    const password = input.value.trim();
+    const errorMsg = document.getElementById('errorMsg');
+    const storedHash = localStorage.getItem(PASSWORD_KEY);
+    
+    if (!password) { errorMsg.textContent = 'Код оруулна уу!'; return; }
+
+    if (!storedHash) {
+        localStorage.setItem(PASSWORD_KEY, hashPassword(password));
+        alert('Нууц код үүсгэгдлээ!');
+        completeLogin();
+    } else if (hashPassword(password) === storedHash) {
+        completeLogin();
+    } else {
+        errorMsg.textContent = '❌ Нууц код буруу!';
+    }
+}
+
+function completeLogin() {
+    isAuthenticated = true;
+    document.getElementById('loginOverlay').style.display = 'none';
+    document.getElementById('mainContent').style.display = 'block';
+    loadFromLocal();
+    startAutoSave();
+}
+
+function logout() {
+    if (confirm('Гарах уу?')) {
+        saveToLocal(true);
+        location.reload();
+    }
+}
+
+// 10 СЕКУНД ТУТАМД ХАДГАЛАХ
+function startAutoSave() {
+    autoSaveInterval = setInterval(() => {
+        if (isAuthenticated) {
+            saveToLocal(true);
+            showAutoSaveMsg();
+        }
+    }, 10000); 
+}
+
+function showAutoSaveMsg() {
+    const msg = document.getElementById('autosaveMsg');
+    msg.style.display = 'block';
+    setTimeout(() => msg.style.display = 'none', 1500);
+}
+
+function addPGroup() {
+    const tbody = document.getElementById('pBody');
+    const gid = pCounter++;
+    const sizes = ['S', 'L', 'XL', 'XXL', 'XXXL'];
+    
+    sizes.forEach((size, i) => {
+        const tr = document.createElement('tr');
+        tr.className = `group-${gid}`;
+        tr.dataset.size = size;
+        
+        let meta = i === 0 ? `
+            <td rowspan="5" class="g-idx">${gid + 1}</td>
+            <td rowspan="5">
+                <input type="date" class="p-date" oninput="updateAll()">
+                <input type="text" class="p-code" placeholder="Код" oninput="updateAll()">
+            </td>
+            <td rowspan="5">
+                <div class="img-display" id="img-prev-${gid}">📷</div>
+                <input type="file" class="file-upload" onchange="preview(this, ${gid})">
+            </td>
+        ` : '';
+
+        tr.innerHTML = `
+            ${meta}
+            <td><b>${size}</b></td>
+            <td><input type="number" class="p-uprice" value="0" oninput="updateAll()"></td>
+            <td><input type="number" class="p-qty" value="0" oninput="updateAll()"></td>
+            <td><input type="number" class="p-total" readonly style="border:none; background:transparent; font-weight:bold"></td>
+            ${i === 0 ? `<td rowspan="5"><button class="delete-btn" onclick="removeG(${gid})">✕</button></td>` : ''}
+        `;
+        tbody.appendChild(tr);
+    });
+
+    const foot = document.createElement('tr');
+    foot.className = `group-${gid}-total total-row-highlight`;
+    foot.innerHTML = `<td colspan="6" style="text-align:right">Нийт:</td><td colspan="2" class="g-sum-val">0 ₮</td>`;
+    tbody.appendChild(foot);
+    updateAll();
+}
+
+function preview(input, id) {
+    const box = document.getElementById(`img-prev-${id}`);
+    if (input.files && input.files[0]) {
+        const reader = new FileReader();
+        reader.onload = (e) => {
+            box.innerHTML = `<img src="${e.target.result}">`;
+            saveToLocal(true);
+        };
+        reader.readAsDataURL(input.files[0]);
+    }
+}
+
+function addSRow() {
+    const tbody = document.getElementById('sBody');
+    const tr = document.createElement('tr');
+    tr.innerHTML = `
+        <td class="s-row-idx">${tbody.children.length + 1}</td>
+        <td><input type="date" class="s-date" oninput="updateAll()"></td>
+        <td>
+            <input type="text" class="s-code" placeholder="Код" style="width:50%" oninput="updateAll()">
+            <select class="s-size" style="width:40%" onchange="updateAll()">
+                <option>S</option><option>L</option><option>XL</option><option>XXL</option><option>XXXL</option>
+            </select>
+        </td>
+        <td><input type="number" class="s-price" value="0" oninput="updateAll()"></td>
+        <td><input type="number" class="s-profit" readonly style="border:none; color:green; font-weight:bold"></td>
+        <td><input type="text" class="s-note" oninput="updateAll()"></td>
+        <td><button class="delete-btn" onclick="this.closest('tr').remove(); updateAll(); reIdxS();">✕</button></td>
+    `;
+    tbody.appendChild(tr);
+    updateAll();
+}
+
+function reIdxS() {
+    document.querySelectorAll('.s-row-idx').forEach((td, i) => td.textContent = i + 1);
+}
+
+function updateAll() {
+    const groups = [...new Set([...document.querySelectorAll('#pBody tr')].map(tr => tr.className.split(' ')[0]))].filter(c => c && c.startsWith('group-') && !c.includes('total'));
+    
+    groups.forEach(g => {
+        let sum = 0;
+        document.querySelectorAll(`.${g}:not(.total-row-highlight)`).forEach(row => {
+            const up = parseFloat(row.querySelector('.p-uprice').value) || 0;
+            const qt = parseFloat(row.querySelector('.p-qty').value) || 0;
+            const sub = up * qt;
+            row.querySelector('.p-total').value = sub;
+            sum += sub;
+        });
+        const totalCell = document.querySelector(`.${g}-total .g-sum-val`);
+        if(totalCell) totalCell.textContent = sum.toLocaleString() + " ₮";
+    });
+
+    let tS = 0, tP = 0;
+    document.querySelectorAll('#sBody tr').forEach(sr => {
+        const code = sr.querySelector('.s-code').value.trim();
+        const size = sr.querySelector('.s-size').value;
+        const sPrice = parseFloat(sr.querySelector('.s-price').value) || 0;
+        let pPrice = 0;
+
+        document.querySelectorAll('#pBody tr:not(.total-row-highlight)').forEach(pr => {
+            const gc = pr.className.split(' ')[0];
+            const pc = document.querySelector(`.${gc} .p-code`).value.trim();
+            if(pc === code && pr.dataset.size === size) pPrice = parseFloat(pr.querySelector('.p-uprice').value) || 0;
+        });
+
+        const profit = sPrice - pPrice;
+        sr.querySelector('.s-profit').value = profit;
+        tS += sPrice; tP += profit;
+    });
+
+    document.getElementById('totalSalesAmount').textContent = tS.toLocaleString() + " ₮";
+    document.getElementById('totalProfitAmount').textContent = tP.toLocaleString() + " ₮";
+    renderRem();
+}
+
+function renderRem() {
+    const rBody = document.getElementById('rBody');
+    rBody.innerHTML = '';
+    const codes = [...new Set([...document.querySelectorAll('.p-code')].map(i => i.value.trim()))].filter(c => c);
+
+    let idx = 1;
+    codes.forEach(code => {
+        ['S', 'L', 'XL', 'XXL', 'XXXL'].forEach(size => {
+            let b = 0;
+            document.querySelectorAll('#pBody tr:not(.total-row-highlight)').forEach(pr => {
+                const gc = pr.className.split(' ')[0];
+                const pc = document.querySelector(`.${gc} .p-code`).value.trim();
+                if(pc === code && pr.dataset.size === size) b += parseFloat(pr.querySelector('.p-qty').value) || 0;
+            });
+            let s = 0;
+            document.querySelectorAll('#sBody tr').forEach(sr => {
+                if(sr.querySelector('.s-code').value.trim() === code && sr.querySelector('.s-size').value === size) s++;
+            });
+
+            if(b > 0 || s > 0) {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `<td>${idx++}</td><td>${code}</td><td>${size}</td><td>${b}</td><td>${s}</td><td style="font-weight:bold; color:${b-s<=0?'red':'green'}">${b-s}</td>`;
+                rBody.appendChild(tr);
+            }
+        });
+    });
+}
+
+function removeG(id) {
+    if(confirm('Энэ кодыг бүх хэмжээтэй нь устгах уу?')) {
+        document.querySelectorAll(`.group-${id}`).forEach(el => el.remove());
+        document.querySelector(`.group-${id}-total`)?.remove();
+        updateAll();
+    }
+}
+
+// ХАДГАЛАХ ЛОГИК (Input утгуудыг HTML-д суулгаж хадгалах)
+function saveToLocal(isAuto = false) {
+    if (!isAuthenticated) return;
+
+    // Бүх input-ийн утгыг HTML-д нь атрибут болгож бичих (ингэхгүй бол алга болно)
+    document.querySelectorAll('input, select').forEach(el => {
+        if (el.type !== 'file') {
+            el.setAttribute('value', el.value);
+            if (el.tagName === 'SELECT') {
+                for (let opt of el.options) {
+                    if (opt.value === el.value) opt.setAttribute('selected', 'selected');
+                    else opt.removeAttribute('selected');
+                }
+            }
+        }
+    });
+
+    const data = {
+        purchase: document.getElementById('pBody').innerHTML,
+        sales: document.getElementById('sBody').innerHTML,
+        counter: pCounter
+    };
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+    
+    if (!isAuto) alert('Амжилттай хадгалагдлаа!');
+}
+
+function loadFromLocal() {
+    const saved = localStorage.getItem(STORAGE_KEY);
+    if(saved) {
+        const data = JSON.parse(saved);
+        document.getElementById('pBody').innerHTML = data.purchase;
+        document.getElementById('sBody').innerHTML = data.sales;
+        pCounter = data.counter || 0;
+        
+        // Хадгалагдсан утгуудыг элементүүдэд буцааж оноох
+        document.querySelectorAll('input, select').forEach(el => {
+            const val = el.getAttribute('value');
+            if (val !== null) el.value = val;
+        });
+        
+        updateAll();
+    } else {
+        addPGroup();
+    }
+}
+
+window.addEventListener('beforeunload', () => { if (isAuthenticated) saveToLocal(true); });
+</script>
+</body>
+</html>
